@@ -115,3 +115,4 @@ docs/_build/
 # Local development
 debug.log
 errors.log
+.vercel
