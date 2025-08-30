@@ -53,8 +53,3 @@ enableCORS = false
 # Enables support for Cross-Site Request Forgery (XSRF) protection, which
 # mitigates against Cross-Site Scripting (XSS) attacks.
 enableXsrfProtection = true
-
-[logger]
-
-# Level of logging for the logger streamlit
-level = "info"

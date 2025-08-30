@@ -224,7 +224,7 @@ def process_single_analysis(text: str, engine: str, results_column):
             cache_sentiment_result(text, engine, result)
 
             # Display results
-            st.success(".2f")
+            st.success(f"✅ Analysis completed in {analysis_time:.2f} seconds!")
             display_analysis_results(result, engine, results_column)
 
     except Exception as e:
@@ -467,7 +467,16 @@ def display_enhanced_vader_scores(scores: dict):
 
     for col, (label, value, color) in zip(cols, metrics):
         with col:
-            st.metric(label, ".3f", delta_color=color)
+            # Map colors to valid delta_color values for Streamlit
+            color_map = {
+                'red': 'inverse',  # Negative scores use inverse color
+                'gray': 'off',     # Neutral scores turn off delta color
+                'green': 'normal', # Positive scores use normal color
+                'blue': 'off'      # Compound gets off for custom handling
+            }
+
+
+            st.metric(label, f"{value:.3f}", delta_color=color_map.get(color, 'off'))
 
     # Interpretation guide
     compound = scores.get('compound', 0)
@@ -486,10 +495,10 @@ def display_enhanced_textblob_scores(scores: dict):
     cols = st.columns(2)
     with cols[0]:
         polarity = scores.get('polarity', 0)
-        polarity_color = "green" if polarity > 0 else "red" if polarity < 0 else "gray"
+        polarity_color = "normal" if polarity > 0 else "inverse" if polarity < 0 else "off"
         st.metric(
             "🌡️ Polarity",
-            ".3f",
+            f"{polarity:.3f}",
             help="From -1 (negative) to +1 (positive)",
             delta_color=polarity_color
         )
@@ -498,7 +507,7 @@ def display_enhanced_textblob_scores(scores: dict):
         subjectivity = scores.get('subjectivity', 0)
         st.metric(
             "🎭 Subjectivity",
-            ".3f",
+            f"{subjectivity:.3f}",
             help="From 0 (objective) to 1 (subjective)"
         )
 
